@@ -24,6 +24,7 @@ class LotteryService:
         "pale_2_3": 1500,
         "tripleta": 10000,  # Ajustar segun banca
     }
+    ALLOWED_BET_TYPES = set(ODDS.keys())
 
     @staticmethod
     def _normalize_number(value: Optional[str]) -> Optional[str]:
@@ -52,6 +53,9 @@ class LotteryService:
 
     @staticmethod
     def validar_apuesta(bet_type: str, numbers: List[str]) -> None:
+        if bet_type not in LotteryService.ALLOWED_BET_TYPES:
+            raise ValueError("Tipo de apuesta invalido")
+
         if bet_type.startswith("quiniela"):
             if len(numbers) != 1:
                 raise ValueError("Quiniela requiere 1 numero")
@@ -61,8 +65,6 @@ class LotteryService:
         elif bet_type == "tripleta":
             if len(numbers) != 3:
                 raise ValueError("Tripleta requiere 3 numeros")
-        else:
-            raise ValueError("Tipo de apuesta invalido")
 
     @staticmethod
     def calcular_pago_esperado(bet_type: str, amount: float) -> float:

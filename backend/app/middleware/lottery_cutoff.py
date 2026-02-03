@@ -51,8 +51,12 @@ def _resolve_schedule(
     return schedule
 
 
+def get_ticket_data(data: LotteryTicketCreate) -> LotteryTicketCreate:
+    return data
+
+
 def validate_lottery_cutoff(
-    data: LotteryTicketCreate,
+    data: LotteryTicketCreate = Depends(get_ticket_data),
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):

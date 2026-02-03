@@ -3,14 +3,13 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from typing import Optional
 from datetime import date, datetime
-from zoneinfo import ZoneInfo
 
 from app.core.database import get_db
 from app.core.security import require_roles
 from app.models.lottery import LotterySale, LotteryTicket, LotteryDrawSchedule
 from app.models.client import Client
 from app.models.loan import Loan
-from app.middleware.lottery_cutoff import validate_lottery_cutoff
+from app.middleware.lottery_cutoff import validate_lottery_cutoff, get_ticket_data
 from app.schemas.lottery import LotteryTicketCreate
 from app.services.lottery_service import LotteryService
 
@@ -105,7 +104,7 @@ def void_sale(
 
 @router.post("/tickets")
 def create_ticket(
-    data: LotteryTicketCreate,
+    data: LotteryTicketCreate = Depends(get_ticket_data),
     db: Session = Depends(get_db),
     current_user=Depends(require_roles("admin", "super_admin", "supervisor", "collector", "agent")),
     schedule: LotteryDrawSchedule = Depends(validate_lottery_cutoff)
